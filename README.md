@@ -28,6 +28,7 @@ The following conditions were observed after approximately 74 seconds:
 
 - GPU active time increased approximately eightfold.
 - GPU power consumption decreased by approximately 64%.
+- Reported GPU clock remained near 2.7 GHz.
 - The degradation persisted after a clean graphics driver installation.
 - No thermal throttling indicators or new WHEA errors were observed.
 
@@ -37,21 +38,42 @@ An anonymized version of this recording is included in the automated regression 
 
 ### Case 2 — Memory pressure and gaming performance
 
-A separate Windows PC equipped with an Intel Core i9-12900K, NVIDIA GeForce RTX 3070, and 32 GB of DDR5 memory completed two 600-second game recordings.
+A separate Windows PC equipped with an Intel Core i9-12900K, NVIDIA GeForce RTX 3070, and 32 GB of DDR5 memory was tested before and after reducing background memory usage.
 
-| Metric | First recording | Second recording |
+Both recordings lasted 600 seconds and were primarily focused on web-swinging gameplay.
+
+| Metric | Before cleanup | After cleanup |
 |---|---:|---:|
-| Average present FPS | 18.26 | 84.43 |
-| P99 frame interval | 328.03 ms | 25.61 ms |
-| Minimum available RAM | 769 MiB | 5,407 MiB |
-| Stutter candidates | 2,171 | 152 |
+| Average present FPS | 18.26 | 59.31 |
+| P99 frame interval | 328.03 ms | 31.86 ms |
+| Minimum available RAM | 769 MiB | 4,996 MiB |
+| Stutter candidates | 2,171 | 34 |
 | GPU power-drop candidates | 0 | 0 |
+
+Observed improvements:
+
+- Average present FPS increased approximately 3.25 times.
+- P99 frame interval decreased by approximately 90%.
+- Stutter candidates decreased by approximately 98%.
 
 Significant memory pressure and paging activity were observed during the first recording.
 
-**Result:** Memory pressure was identified as an important investigation area. The two recordings were not a controlled memory benchmark, and the measured improvement cannot be attributed solely to increased available memory.
+**Result:** System memory pressure was identified as an important contributor to performance degradation. Although the recordings were more comparable than the mixed-scene trial, they were not a fully controlled memory benchmark.
 
-These cases demonstrate why similar gameplay symptoms require different diagnostic approaches.
+### Additional validation — Scene transitions
+
+A third 600-second recording included combat, window switching, map navigation, cutscenes and different gameplay sequences.
+
+| Metric | Result |
+|---|---:|
+| Average present FPS | 84.43 |
+| P99 frame interval | 25.61 ms |
+| Stutter candidates | 152 |
+| GPU power-drop candidates | 0 |
+
+This recording demonstrated the ability to capture normal gameplay transitions while also revealing a known limitation: certain scene transitions can temporarily overcount stutter candidates.
+
+All three owner-PC recordings completed without generating GPU power-drop candidates.
 
 ## Features / 주요 기능
 
@@ -74,22 +96,40 @@ These cases demonstrate why similar gameplay symptoms require different diagnost
 
 ## Download / 다운로드
 
-Download the latest available FieldKit package from GitHub Releases.
-
 [Download SHUVI LoadKit v0.9.2](https://github.com/atto0153/SHUVI-LoadKit/releases/tag/v0.9.2)
 
 ### Quick start
 
-1. Download the FieldKit ZIP.
+1. Download the FieldKit ZIP from GitHub Releases.
 2. Verify its published SHA256 checksum.
 3. Extract the entire folder.
 4. Run `SHUVI_LoadKit.exe`.
-5. Select the required diagnostic mode.
-6. Review the generated report after recording.
 
 The default portable mode requires no additional driver installation or build tools on the target PC.
 
 The executable is currently unsigned. Windows SmartScreen or antivirus software may display warnings. Verify the source and checksum before execution. Do not disable system protection.
+
+### Recording game stuttering
+
+1. Run `SHUVI_LoadKit.exe` as administrator.
+2. Select the Game only preset.
+3. Open Windows Task Manager and navigate to the Details tab.
+4. Find the game's process ID (PID) and enter it in LoadKit.
+5. Set the recording duration to 600 seconds.
+6. Start recording and play the game normally.
+7. Review the generated Korean or English report.
+
+### 게임 끊김 기록하기
+
+1. `SHUVI_LoadKit.exe`를 관리자 권한으로 실행합니다.
+2. **게임 기록 전용** 버튼을 누릅니다.
+3. 작업 관리자에서 **세부 정보** 탭으로 이동합니다.
+4. 게임의 PID를 확인하여 LoadKit에 입력합니다.
+5. 시험 시간을 600초로 설정합니다.
+6. 시작 버튼을 누르고 평소처럼 게임을 플레이합니다.
+7. 측정 종료 후 한국어 또는 영어 보고서를 확인합니다.
+
+게임 끊김을 진단할 때는 CPU, RAM, GPU 및 디스크의 인위적 부하 시험을 동시에 실행하지 않는 것을 권장합니다.
 
 ## Build from source / 소스 빌드
 
@@ -150,8 +190,8 @@ Public Beta validation completed on December 25, 2026.
 - Windows x64 build: PASS
 - Automated self-tests: PASS
 - Anonymized 74-second field regression: PASS
-- Two 600-second real-world Windows game recordings: completed
-- GPU power-drop candidates in both owner-PC recordings: 0
+- Three 600-second real-world Windows game recordings: completed
+- GPU power-drop candidates in all three owner-PC recordings: 0
 - Public release SHA256 integrity: independently verified
 - Original field logs and personal identifiers: excluded from the public package
 - Required third-party notices: included
