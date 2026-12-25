@@ -1,0 +1,37 @@
+# Build artifacts
+FieldKit/
+FieldKit-*/
+.SHUVI-build-*/
+**/bin/
+**/obj/
+**/probe/
+*.exe
+*.dll
+*.pdb
+*.zip
+SHA256SUMS.txt
+BuildFailure-*.txt
+SelfTest-result.txt
+FieldRegression-result.txt
+SensorHost-selftest.txt
+# Customer and local machine data — never commit
+logs/
+**/logs/
+load-*
+**/load-*
+*.etl
+*.dmp
+*.tmp
+*.log
+*.csv
+!tests/fixtures/field-case-01-frames.csv
+!tests/fixtures/field-case-01-nvidia.csv
+# Editor and local environment
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.env
+Thumbs.db
+.DS_Store

@@ -1,0 +1,23 @@
+SHUVI logo — separate brand notice
+Copyright (c) 2026 SHUVI Creative Studio. All rights reserved.
+
+The SHUVI logo artwork, including assets/SHUVI.ico and copies embedded in
+executables, is excluded from the MIT license. Permission is granted to
+include and redistribute the unmodified logo as part of unchanged official
+SHUVI LoadKit source distributions and faithful builds of those distributions,
+with this notice retained. This limited permission does not authorize
+standalone logo distribution, use as another product's identity, modification
+of the logo, or any claim of affiliation or endorsement. Other logo use
+requires permission from SHUVI Creative Studio.
+
+The MIT rights to the source code and documentation are unchanged.
+Modified distributions may replace the icon asset with their own logo;
+the logo restriction does not limit modification or redistribution of the
+MIT-licensed code itself. Third-party notices remain applicable.
+
+SHUVI 로고는 MIT 라이선스에서 제외되며 별도로 권리를 보유합니다.
+공식 원본 소스 및 그 소스를 그대로 빌드한 배포물에 변경 없이 포함하여
+본 고지와 함께 재배포할 수 있습니다. 로고 자체의 별도 배포, 변형,
+타 제품의 표식 또는 공식 제휴·보증을 암시하는 사용은 허용하지 않습니다.
+그 외 로고 사용은 SHUVI Creative Studio의 허락이 필요합니다.
+MIT 소스 코드의 사용·수정·재배포 권리는 그대로 유지됩니다.

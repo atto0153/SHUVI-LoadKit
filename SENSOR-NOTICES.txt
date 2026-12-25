@@ -1,0 +1,13 @@
+SHUVI optional SensorHost
+LibreHardwareMonitorLib 0.9.6 (unmodified), MPL-2.0:
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6
+https://www.nuget.org/packages/LibreHardwareMonitorLib/0.9.6
+See upstream license and third-party notices. Source for exact library tag is
+available from the repository above. Dependency package versions are recorded
+in SHUVI_SensorHost.deps.json; their metadata and sources are available on
+NuGet.org. .NET runtime files are Microsoft's .NET, see bundled notices.
+Optional PawnIO installer is supplied separately by owner, unmodified:
+https://pawnio.eu/
+https://github.com/namazso/PawnIO
+https://github.com/namazso/PawnIO.Setup
+Install only the official signed edition. No silent or automatic installation.
