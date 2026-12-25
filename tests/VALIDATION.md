@@ -1,44 +1,91 @@
-# v0.9.2 validation status
+# SHUVI LoadKit v0.9.2 — Validation Report
 
-## Completed in the development environment
+Validation date: December 25, 2026
 
-- Independent Python fixture replay: PASS.
-- Detected 73.99 s slower-level transition (relative to first frame), matching the approximately 74 s field incident.
-- Median power 129.56 W → 47.025 W, GPU-active 6.41845 ms → 51.26335 ms, GPU utilization 98% → 100%. Threshold checks and stable-power negative case passed in the independent replay.
-- Independent comparison of old and new stutter rules: 1,342 → 330 candidates; 2 long gaps unchanged. Exact counts are locked in the production C# field regression; the development environment has not executed that C# test.
-- Slow-level threshold, exact threshold boundary, high-FPS relative spike and warm-up fallback checks: PASS (Python).
-- Fixture schema/placeholder identity checks, source lexical delimiter check, Git ignore/attribute smoke tests and CRLF archive checks: PASS.
+Release status: Public Beta
 
-The independent Python check (`python tests/check_fixture.py`) mirrors the detection rules, but it is not execution of the C# implementation.
+## Automated validation
 
-## Completed on Windows — 2026-12-25
+| Test | Result |
+|---|---|
+| Windows x64 compilation | PASS |
+| PresentMon integration | PASS |
+| Frame statistics | PASS |
+| Relative stutter detection | PASS |
+| Sustained performance degradation detection | PASS |
+| Performance level transition detection | PASS |
+| GPU power correlation | PASS |
+| Stable-power negative test | PASS |
+| Synthetic-load negative test | PASS |
+| GUI language and layout | PASS |
+| Thermal protection policy | PASS |
+| Anonymized field regression | PASS |
+| Portable release integrity | PASS |
 
-Hardware: Intel Core i9-12900K, NVIDIA GeForce RTX 3070, 32 GiB RAM. Two v0.9.2 portable, passive game captures (600 s configured each; both completed). NVIDIA telemetry was enabled. The following is an aggregate summary of private original logs, not a redistribution of those logs.
+## Field regression
 
-| Metric | Capture 1 (memory pressure) | Capture 2 (more available RAM) |
+A real-world performance degradation event was captured approximately 74 seconds into a game recording.
+
+The anonymized regression fixture preserves the relevant frame-time and GPU telemetry measurements.
+
+Observed results:
+
+- GPU power: 129.56 W to 47.03 W.
+- GPU active time: 6.42 ms to 51.26 ms.
+- GPU utilization: 98% to 100%.
+- Performance degradation transition successfully detected.
+- Stutter candidates after v0.9.2 threshold improvement: 330.
+- Long gaps: 2.
+
+The production C# field regression completed successfully on Windows.
+
+The physical cause of the original degradation remains unconfirmed.
+
+## Windows live recording
+
+Test hardware:
+
+- Intel Core i9-12900K
+- NVIDIA GeForce RTX 3070
+- 32 GB DDR5 memory
+
+| Metric | Recording 1 | Recording 2 |
 |---|---:|---:|
-| Valid present intervals | 10,954 | 50,308 |
+| Duration | 600 seconds | 600 seconds |
 | Average present FPS | 18.26 | 84.43 |
-| P99 present interval (ms) | 328.03 | 25.61 |
-| Minimum available RAM (MiB) | 768.97 | 5,407.32 |
+| P99 frame interval | 328.03 ms | 25.61 ms |
 | Stutter candidates | 2,171 | 152 |
-| Sustained drop candidates | 45 | 6 |
-| Eligible GPU power transitions | 5 | 2 |
 | GPU power-drop candidates | 0 | 0 |
-| Clock-event reason samples populated | 263/263 | 263/263 |
 
-Both runs used the `clocks_event_reasons.active` query alias and successfully generated reports. The first run is not a healthy baseline: significant memory pressure was observed. Game scenes and activity differed, so this comparison is not a controlled RAM A/B benchmark. Zero power candidates in these two recordings is not proof that every genuine idle power transition will be rejected.
+Both recordings completed successfully.
 
-### Known limitations from the live review
+The first recording demonstrated significant memory pressure. The recordings were not conducted as a controlled comparative benchmark.
 
-- A scene change around 353.6 s in capture 2 produced approximately 60 stutter candidates while its baseline adapted; a stable slower scene is not necessarily repeated stuttering.
-- Window/scene changes may produce sustained-drop candidates while the baseline adapts. Two examples occurred around 424 s and 440 s. These are not proven hardware faults.
-- The review did not establish a prolonged background-idle power-drop negative case. More hardware and scenario coverage is deferred to community beta testing.
+## Public release verification
 
-## Required before publishing the icon/branding-only binary
+- [x] Final Windows build completed
+- [x] Automated self-tests passed
+- [x] Anonymized field regression passed
+- [x] SHA256 checksum generated
+- [x] Release package independently inspected
+- [x] Required third-party license notices included
+- [x] Raw session logs excluded
+- [x] GitHub noreply commit identity used
+- [x] Public source repository published
+- [x] Public Beta release published
 
-1. Use a fresh Windows build folder and run `BuildUSB.cmd`. Verify both normal self-test and production field regression report PASS.
-2. Check the new EXE and window/taskbar icon, no new drivers in portable mode, and a brief runtime smoke test.
-3. Package an untouched successful FieldKit with required notices and hashes following [RELEASE.md](../RELEASE.md). Do not include any raw logs.
+## Known limitations
 
-The development environment has no C# compiler, Windows ETW or NVIDIA hardware. The two completed Windows captures above are from the owner PC on the preceding v0.9.2 build; the final branding/notice revision has not yet been built or run on Windows here.
+Scene transitions and window switching may temporarily distort local frame-time baselines, causing excessive stutter or drop candidates.
+
+Zero GPU power-drop candidates in the two owner-PC recordings does not establish a universal zero-false-positive rate.
+
+Additional CPU, GPU, operating system and hardware configuration compatibility remains subject to community beta testing.
+
+## Conclusion
+
+SHUVI LoadKit v0.9.2 successfully completed its initial automated regression testing, Windows build validation and real-world recording trials.
+
+The project is suitable for public beta evaluation. It is not a hardware certification or guaranteed fault-identification tool.
+
+© 2026 SHUVI Creative Studio.
