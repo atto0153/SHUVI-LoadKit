@@ -33,6 +33,7 @@ Observed results:
 - GPU power: 129.56 W to 47.03 W.
 - GPU active time: 6.42 ms to 51.26 ms.
 - GPU utilization: 98% to 100%.
+- Reported GPU clock remained near 2.7 GHz.
 - Performance degradation transition successfully detected.
 - Stutter candidates after v0.9.2 threshold improvement: 330.
 - Long gaps: 2.
@@ -49,23 +50,49 @@ Test hardware:
 - NVIDIA GeForce RTX 3070
 - 32 GB DDR5 memory
 
-| Metric | Recording 1 | Recording 2 |
-|---|---:|---:|
-| Duration | 600 seconds | 600 seconds |
-| Average present FPS | 18.26 | 84.43 |
-| P99 frame interval | 328.03 ms | 25.61 ms |
-| Stutter candidates | 2,171 | 152 |
-| GPU power-drop candidates | 0 | 0 |
+Three 600-second game recordings were completed using SHUVI LoadKit v0.9.2.
 
-Both recordings completed successfully.
+| Metric | Recording 1 | Recording 2 | Recording 3 |
+|---|---:|---:|---:|
+| Duration | 600 s | 600 s | 600 s |
+| Average present FPS | 18.26 | 59.31 | 84.43 |
+| P99 frame interval | 328.03 ms | 31.86 ms | 25.61 ms |
+| Minimum available RAM | 769 MiB | 4,996 MiB | 5,407 MiB |
+| Stutter candidates | 2,171 | 34 | 152 |
+| GPU power-drop candidates | 0 | 0 | 0 |
 
-The first recording demonstrated significant memory pressure. The recordings were not conducted as a controlled comparative benchmark.
+### Recording 1 — Memory pressure
+
+Significant memory pressure and paging activity were observed during gameplay.
+
+### Recording 2 — After memory cleanup
+
+Background memory usage was reduced before another web-swinging-focused gameplay recording.
+
+Compared with Recording 1:
+
+- Average present FPS increased approximately 3.25 times.
+- P99 frame interval decreased by approximately 90%.
+- Stutter candidates decreased by approximately 98%.
+
+The recordings were not a fully controlled benchmark. The comparison does not independently establish the exact contribution of each hardware or software factor.
+
+### Recording 3 — Scene transition validation
+
+The third recording included combat, window switching, map navigation, cutscenes and different gameplay sequences.
+
+Zero GPU power-drop candidates were detected.
+
+Certain scene transitions temporarily produced excessive stutter candidates while the frame-time baseline adapted.
+
+This remains a known limitation of v0.9.2.
 
 ## Public release verification
 
 - [x] Final Windows build completed
 - [x] Automated self-tests passed
 - [x] Anonymized field regression passed
+- [x] Three 600-second real-world recordings completed
 - [x] SHA256 checksum generated
 - [x] Release package independently inspected
 - [x] Required third-party license notices included
@@ -78,13 +105,13 @@ The first recording demonstrated significant memory pressure. The recordings wer
 
 Scene transitions and window switching may temporarily distort local frame-time baselines, causing excessive stutter or drop candidates.
 
-Zero GPU power-drop candidates in the two owner-PC recordings does not establish a universal zero-false-positive rate.
+Zero GPU power-drop candidates in the three owner-PC recordings does not establish a universal zero-false-positive rate. Prolonged background-idle power transitions require additional validation.
 
 Additional CPU, GPU, operating system and hardware configuration compatibility remains subject to community beta testing.
 
 ## Conclusion
 
-SHUVI LoadKit v0.9.2 successfully completed its initial automated regression testing, Windows build validation and real-world recording trials.
+SHUVI LoadKit v0.9.2 successfully completed its initial automated regression testing, Windows build validation and three real-world recording trials.
 
 The project is suitable for public beta evaluation. It is not a hardware certification or guaranteed fault-identification tool.
 
