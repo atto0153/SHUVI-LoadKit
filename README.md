@@ -1,63 +1,221 @@
 # SHUVI LoadKit v0.9.2 — Public Beta
 
-USB-portable Windows PC diagnostic and integrated stress toolkit.  
-Windows PC 현장 진단·개별 및 통합 부하 시험 도구 (공개 베타).
+Portable Windows hardware diagnostics and integrated stress testing toolkit.
 
-**Distribution / 배포:** the repository contains source, build scripts and anonymized regression fixtures. GitHub Releases is intended to host the prebuilt portable FieldKit ZIP, with required third-party notices and a SHA256 checksum. Build from source if preferred. Raw field logs are never distributed. Do not treat a report as a hardware-health certificate.
+Windows PC 현장 진단 및 개별·통합 부하 시험 도구입니다.
+
+## Why SHUVI LoadKit?
+
+**Similar symptoms do not always have the same cause.**
+
+SHUVI LoadKit was developed to investigate real-world gaming performance problems by correlating frame-time irregularities with hardware telemetry.
+
+Rather than relying solely on average FPS or hardware utilization, it records diagnostic evidence and generates structured incident reports.
+
+## Real-world diagnostic cases / 실제 진단 사례
+
+### Case 1 — Sustained GPU rendering degradation
+
+A Windows gaming PC equipped with an Intel Core i5-14600KF and NVIDIA GeForce RTX 4060 Ti experienced intermittent performance degradation across multiple games.
+
+The following conditions were observed after approximately 74 seconds:
+
+| Metric | Before | After |
+|---|---:|---:|
+| GPU power consumption | 129.56 W | 47.03 W |
+| GPU active time | 6.42 ms | 51.26 ms |
+| GPU utilization | 98% | 100% |
+
+- GPU active time increased approximately eightfold.
+- GPU power consumption decreased by approximately 64%.
+- The degradation persisted after a clean graphics driver installation.
+- No thermal throttling indicators or new WHEA errors were observed.
+
+**Result:** Sustained GPU rendering degradation accompanied by a significant power reduction was detected. The underlying physical cause was not confirmed.
+
+An anonymized version of this recording is included in the automated regression tests.
+
+### Case 2 — Memory pressure and gaming performance
+
+A separate Windows PC equipped with an Intel Core i9-12900K, NVIDIA GeForce RTX 3070, and 32 GB of DDR5 memory completed two 600-second game recordings.
+
+| Metric | First recording | Second recording |
+|---|---:|---:|
+| Average present FPS | 18.26 | 84.43 |
+| P99 frame interval | 328.03 ms | 25.61 ms |
+| Minimum available RAM | 769 MiB | 5,407 MiB |
+| Stutter candidates | 2,171 | 152 |
+| GPU power-drop candidates | 0 | 0 |
+
+Significant memory pressure and paging activity were observed during the first recording.
+
+**Result:** Memory pressure was identified as an important investigation area. The two recordings were not a controlled memory benchmark, and the measured improvement cannot be attributed solely to increased available memory.
+
+These cases demonstrate why similar gameplay symptoms require different diagnostic approaches.
+
+## Features / 주요 기능
+
+- CPU stress testing
+- RAM allocation and verification
+- GPU rendering stress testing
+- VRAM readback verification
+- Disk performance testing
+- Integrated and independent stress workloads
+- Game frame-time recording
+- Stutter and sustained performance degradation detection
+- NVIDIA GPU power, clock and utilization telemetry
+- GPU clock-event reason recording
+- Per-core CPU utilization and performance monitoring
+- Memory pressure and paging telemetry
+- Windows hardware error monitoring (WHEA)
+- Korean and English diagnostic reports
+- USB-portable, installation-free operation
+- Configurable thermal protection with supported sensors
 
 ## Download / 다운로드
 
-For a prebuilt release, download its FieldKit ZIP from Releases, verify the published SHA256, extract the entire folder and run `SHUVI_LoadKit.exe`. No new drivers or build tools are required in portable mode. The unsigned executable may trigger Windows SmartScreen or antivirus warnings; verify the source and checksum before running it. Do not disable system protection.
+Download the latest available FieldKit package from GitHub Releases.
 
-릴리스 ZIP을 다운로드한 뒤 SHA256을 확인하고 폴더 전체를 압축 해제하세요. 무설치 실행 파일에는 디지털 서명이 없어 보안 경고가 표시될 수 있습니다.
+[Download SHUVI LoadKit v0.9.2](https://github.com/atto0153/SHUVI-LoadKit/releases/tag/v0.9.2)
+
+### Quick start
+
+1. Download the FieldKit ZIP.
+2. Verify its published SHA256 checksum.
+3. Extract the entire folder.
+4. Run `SHUVI_LoadKit.exe`.
+5. Select the required diagnostic mode.
+6. Review the generated report after recording.
+
+The default portable mode requires no additional driver installation or build tools on the target PC.
+
+The executable is currently unsigned. Windows SmartScreen or antivirus software may display warnings. Verify the source and checksum before execution. Do not disable system protection.
 
 ## Build from source / 소스 빌드
 
-1. Extract the repository on a Windows x64 build PC. Run `BuildUSB.cmd` with internet access. The build downloads pinned PresentMon 2.3.1 and its notices; it validates the executable and runs self-tests.
-2. For optional CPU sensors on the owner PC, use `BuildUSB-Sensors.cmd` (.NET 10 SDK needed on the build PC). This does not install a sensor driver. PawnIO requires separate, explicit authorization and installation.
-3. Copy **FieldKit** to USB. Run `SHUVI_LoadKit.exe` on the target PC; administrator rights may be needed for frame capture. No build tools are required on the target PC. The normal portable mode installs no new drivers.
-4. For gameplay recording, use Game only preset, enter the correct game PID and choose the duration. Keep synthetic CPU/GPU/RAM/disk/VRAM workloads off for an uncontaminated baseline. Game only preset enables NVIDIA telemetry by default; uncheck it to compare recording overhead (power correlation and clock-event reasons will then be unavailable). Keep temperature protection according to the mode's requirements.
-5. On completion, open the Korean or English report. Preserve local raw logs privately for troubleshooting.
+1. Download or clone this repository.
+2. Extract the source to a Windows x64 PC.
+3. Run `BuildUSB.cmd` with internet access.
+4. The build process retrieves the pinned official PresentMon 2.3.1 binary and required license notices.
+5. Automated self-tests and field regression tests run before the final FieldKit is created.
+6. Copy the generated FieldKit folder to a USB drive.
 
-상세 한국어 사용법은 [README.txt](README.txt), [FIELD-README.txt](FIELD-README.txt)를 참고하세요.
+For optional CPU sensor support, use `BuildUSB-Sensors.cmd` on the build PC. This requires the .NET 10 SDK.
 
-## What changed / 변경 사항
+PawnIO requires separate authorization and installation. The portable mode does not install it automatically.
 
-- v0.9.2: Game only preset enables NVIDIA telemetry by default. Existing nvidia-smi is polled approximately every two seconds when available; no additional driver is installed.
-- v0.9.2: A 50 ms or longer interval also requires at least 1.5× the local baseline and a 10 ms increase when a baseline exists. The 2.5× relative rule and initial 50 ms warm-up fallback are unchanged. This separates persistent low FPS from isolated spikes.
-- v0.9.2: Public-facing wording and CRLF attributes for Windows scripts.
+Detailed Korean instructions:
 
-- Long slower levels (30+ completed seconds) are now independently represented in `incidents/index.csv` as `level_change`, separate from recovered short `drop` events and `stutter` events. Up to 8 representative events per category; a level change can be a legitimate scene transition.
-- NVIDIA power correlation: on a game-only capture with one identifiable NVIDIA device, evaluate aligned primary-swapchain sustained/level transitions. Baseline and post-event median GPU utilization both ≥80%; post utilization no more than 10 percentage points below baseline; power ≤50% of baseline; GPU active time ≥2× baseline. Windows use 10 s before (excluding the last boundary second), and +2 to +12 s after within the observed event. Require at least 3 distinct telemetry samples per window, adequate coverage (no gap >4 s), 20 valid GPU-active frames per window. Short or sparse events are not evaluated. Output: `gpu-power-events.csv`, incident text and bilingual reports. **Correlation only; not proof of power limiting or component failure.** The render adapter is not independently identified on hybrid systems.
-- Raw clock-event reason bitmask or text is logged as `clocks_throttle_reasons.active` with the originating query alias. Prefer `clocks_event_reasons.active`, fall back to `clocks_throttle_reasons.active`, then continue base telemetry with explicit unsupported status. No extra stable-session polling process. Missing reasons are not interpreted as no throttling.
-- Anonymized field regression for a real ~74 s slowdown with a power drop, plus negative checks. No original customer file or personal identifiers are included.
+- [README.txt](README.txt)
+- [FIELD-README.txt](FIELD-README.txt)
 
-## Safety and limitations / 안전 및 한계
+## Diagnostic methodology / 진단 방식
 
-- Use passive recording first. Stress tests can impact gameplay and are not a full hardware certification. Guarded CPU/RAM/disk tests require a usable CPU temperature sensor. Never override thermal safeguards just to complete a test.
-- NVIDIA details depend on installed driver telemetry; AMD/Intel GPU details and CPU temperature in portable mode are limited. Reported clock/temperature values are samples, not proof of electrical behavior. No WHEA errors does not imply healthy hardware.
-- USB writes, counters, and recording can introduce overhead. Use a local SSD for comparison when appropriate. Frame submission intervals do not necessarily equal displayed frames.
-- Field case validated with earlier v0.8.6 on Windows. v0.9.2 completed two 600-second Windows game recordings on i9-12900K + RTX 3070; both yielded zero GPU power-drop candidates (5 and 2 eligible transitions). The first capture had significant memory pressure; the second had more available RAM. This is not proof of zero false positives in all scenarios. See [validation details](tests/VALIDATION.md).
-- Known issue: a rapid change to a stable, slower scene may temporarily overcount stutters, and returning from another window may produce drop candidates while a baseline adapts. These are observational candidates, not automatic hardware diagnoses.
-- The icon/branding-only revision still needs a clean Windows build, self-test and icon display check before publishing its binary. Compatibility on additional hardware is deferred to community testing.
+### Frame-time analysis
+
+SHUVI LoadKit distinguishes between isolated stutters, sustained frame-rate drops and long-term performance level changes.
+
+- Relative stutter detection uses a 2.5× local frame-time baseline and a minimum 10 ms increase.
+- Intervals of 50 ms or longer are also evaluated against a 1.5× local baseline and a minimum 10 ms increase when a baseline is available.
+- Long-term performance level changes are reported separately from short frame-rate drops.
+
+### GPU power correlation
+
+During game-only recording on a system with one identifiable NVIDIA device, SHUVI LoadKit evaluates aligned hardware telemetry and frame-processing measurements.
+
+GPU power-drop candidates require:
+
+- GPU utilization of at least 80% before and after the transition.
+- Post-transition utilization no more than 10 percentage points below the baseline.
+- GPU power consumption reduced to 50% or less of the baseline.
+- GPU active time increased by at least two times.
+- Sufficient valid and time-aligned telemetry samples.
+
+Insufficiently sampled events are not evaluated.
+
+These conditions establish observed correlations, not proof of electrical faults or defective components.
+
+### Hardware safety
+
+Passive recording is recommended before synthetic stress testing.
+
+Guarded CPU, RAM and disk stress tests require supported CPU temperature monitoring. GPU temperature protection requires an identifiable supported sensor.
+
+Never bypass thermal protection simply to complete a test.
+
+## Validation / 검증
+
+Public Beta validation completed on December 25, 2026.
+
+- Windows x64 build: PASS
+- Automated self-tests: PASS
+- Anonymized 74-second field regression: PASS
+- Two 600-second real-world Windows game recordings: completed
+- GPU power-drop candidates in both owner-PC recordings: 0
+- Public release SHA256 integrity: independently verified
+- Original field logs and personal identifiers: excluded from the public package
+- Required third-party notices: included
+
+Additional hardware compatibility testing remains open to community contributions.
+
+See [VALIDATION.md](tests/VALIDATION.md) for detailed validation results.
+
+## Known limitations / 알려진 제한 사항
+
+- Scene transitions may temporarily cause excessive stutter detection.
+- Window switching may affect performance-drop classification.
+- Dedicated CPU temperature monitoring is unavailable in the default portable mode.
+- AMD and Intel GPU telemetry support is limited.
+- Recording and storage activity may introduce measurement overhead.
+- Frame submission intervals do not necessarily equal displayed frames.
+- Absence of WHEA errors does not guarantee healthy hardware.
+- Stress test completion does not certify hardware reliability.
+- The software does not automatically establish component failure or causation.
+
+SHUVI LoadKit is currently a public beta. Results should be interpreted alongside additional diagnostic evidence.
 
 ## Tests / 시험
 
-`BuildUSB.ps1` runs synthetic self-tests, then the anonymized field regression through the production analysis path before creating FieldKit. A failure blocks the build. The fixture is excluded from the FieldKit.
-Run `SelfTest.cmd` on the built package for its regular self-test. For field fixture replay on a build PC:
-```powershell
-& .\FieldKit\SHUVI_LoadKit.exe --field-regression "$PWD\tests\fixtures\field-case-01"
-```
-Read `FieldKit\FieldRegression-result.txt` after the process exits. This replay performs no hardware load or live ETW.
+The build process performs automated self-tests and replays the anonymized field recording through the production analysis path.
+
+A failed test prevents completion of the build.
+
+The regression fixtures are included in the source repository but excluded from the distributed FieldKit.
 
 ## Release preparation / 릴리스 준비
 
-See [RELEASE.md](RELEASE.md) for the clean build, privacy checks, ZIP packaging and checksum procedure.
+See [RELEASE.md](RELEASE.md) for clean build instructions, privacy checks, package preparation and SHA256 generation.
 
-## Issues / 제보
+## Issues / 버그 제보
 
-Use the issue template. Do not publicly upload raw customer logs, full hardware identifiers, WHEA XML or private paths. Share redacted minimal samples only.
+Bug reports, hardware compatibility findings and diagnostic improvements are welcome.
+
+Please include:
+
+- CPU and GPU model
+- Windows version
+- SHUVI LoadKit version
+- Expected and observed behavior
+- Minimal anonymized diagnostic evidence
+
+Do not publicly upload raw customer logs, personal information, complete hardware identifiers or private file paths.
+
+[Report an issue](https://github.com/atto0153/SHUVI-LoadKit/issues)
 
 ## License / 라이선스
 
-SHUVI source and documentation: [MIT](LICENSE). **The SHUVI logo is excluded from the MIT license.** See [BRAND-NOTICE.txt](BRAND-NOTICE.txt) for the separate logo terms. SHUVI 로고는 MIT 라이선스 적용 대상에서 제외됩니다. Third-party components are separately licensed. PresentMon and notices are fetched from the pinned upstream release; optional LibreHardwareMonitor and PawnIO retain their own licenses and redistribution conditions. See [SENSOR-NOTICES.txt](SENSOR-NOTICES.txt). NVIDIA utilities are supplied by the installed driver, not redistributed here.
+SHUVI LoadKit source code and documentation are provided under the [MIT License](LICENSE).
+
+**The SHUVI logo is excluded from the MIT License.**
+
+See [BRAND-NOTICE.txt](BRAND-NOTICE.txt) for separate brand usage terms.
+
+Third-party components retain their original licenses. PresentMon, LibreHardwareMonitor, PawnIO and NVIDIA driver utilities remain subject to their respective licensing conditions.
+
+See [SENSOR-NOTICES.txt](SENSOR-NOTICES.txt) for additional information.
+
+---
+
+Developed by Atto0153
+
+© 2026 SHUVI Creative Studio.
